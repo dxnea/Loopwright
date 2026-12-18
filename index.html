@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeploMaster Open · Room planner</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+<header><strong><b>TM</b> TeploMaster <em>Open</em></strong>
+<nav aria-label="Project"><button id="undo" disabled>Undo</button><button id="load">Import</button><input id="file" type="file" accept=".json,application/json" hidden><button id="save" class="accent">Export JSON</button></nav>
+</header>
+<main>
+<section>
+<div class="bar"><h1>Boiler room</h1><div><button id="iso" aria-pressed="true">Isometric</button><button id="plan" aria-pressed="false">Plan</button></div></div>
+<svg id="room" viewBox="0 0 900 640" aria-label="Room layout in millimetres"></svg>
+<div class="legend"><span>Supply</span><span>Return</span><output id="length"></output></div>
+<p id="status" role="status">Select equipment, then click the floor or use arrow keys to move it.</p>
+</section>
+<aside>
+<h2>Equipment</h2>
+<div class="pair"><select id="kind" aria-label="Equipment type"><option>Boiler</option><option>Tank</option><option>Manifold</option><option>Pump</option></select><button id="add">+ Add</button></div>
+<label>Selected item<select id="items"></select></label>
+<div class="pair"><label>X · mm<input id="x" type="number" step="1"></label><label>Y · mm<input id="y" type="number" step="1"></label></div>
+<button id="remove">Remove item</button>
+<h2>Pipe routes</h2>
+<label>Connect to<select id="to"></select></label>
+<div class="pair"><button id="supply">+ Supply</button><button id="return">+ Return</button></div>
+<div id="routes"></div>
+<h2>Footprint check</h2><div id="issues" aria-live="polite"></div>
+<details><summary>Room dimensions</summary><div class="pair"><label>Width · mm<input id="width" type="number"></label><label>Depth · mm<input id="depth" type="number"></label></div></details>
+<p>Concept layout only. No hydraulic, safety or code checks. Export to keep your work.</p>
+</aside>
+</main></body></html>

@@ -1,0 +1,15 @@
+{
+  "name": "teplomaster-open",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first isometric boiler room sketcher",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test engine.test.js",
+    "start": "node serve.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
