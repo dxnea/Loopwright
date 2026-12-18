@@ -13,11 +13,12 @@ function hasFields(value, fields) {
 }
 
 const roomDimension = value => Number.isInteger(value) && value >= 2500 && value <= 12000;
-const itemId = value => typeof value === 'string' && /^p[1-9][0-9]*$/.test(value);
+const itemId = value => typeof value === 'string' && /^p[1-9][0-9]{0,5}$/.test(value);
 
 function checkLink(link, items) {
   if (!hasFields(link, ['from', 'to', 'line'])) throw new TypeError('Expected a link with from, to, and line.');
   if (link.line !== 'supply' && link.line !== 'return') throw new TypeError('Link line must be supply or return.');
+  if (link.from === link.to) throw new TypeError('Connect two different items.');
   if (!items.has(link.from) || !items.has(link.to)) throw new TypeError('Link endpoints must reference existing item IDs.');
 }
 
@@ -34,7 +35,7 @@ function checkedItems(project) {
   const items = new Map();
   for (const item of project.items) {
     if (!hasFields(item, ['id', 'kind', 'x', 'y'])) throw new TypeError('Expected an item with id, kind, x, and y.');
-    if (!itemId(item.id)) throw new TypeError('Item ID must start with p and a nonzero digit, followed by optional digits.');
+    if (!itemId(item.id)) throw new TypeError('Item ID must start with p and one to six digits with no leading zero.');
     if (items.has(item.id)) throw new TypeError('Duplicate item ID: ' + item.id);
     if (typeof item.kind !== 'string' || !Object.hasOwn(sizes, item.kind)) throw new TypeError('Unknown item kind.');
     if (!Number.isSafeInteger(item.x) || !Number.isSafeInteger(item.y)) {
@@ -42,7 +43,13 @@ function checkedItems(project) {
     }
     items.set(item.id, item);
   }
-  for (const link of project.links) checkLink(link, items);
+  const routes = new Set();
+  for (const link of project.links) {
+    checkLink(link, items);
+    const key = [link.from, link.to, link.line].join('/');
+    if (routes.has(key)) throw new TypeError('Duplicate route.');
+    routes.add(key);
+  }
   return items;
 }
 
@@ -86,6 +93,7 @@ export function route(project, link) {
   return [[from.x, from.y], turn, [to.x, to.y]];
 }
 
+// Count each orthogonal run once. Elevation and fittings are outside this sketch.
 export function lengthMm(project) {
   const items = checkedItems(project);
   let length = 0;

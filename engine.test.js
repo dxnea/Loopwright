@@ -14,7 +14,7 @@ test('sizes are the four nominal footprints in millimetres', () => {
 
 test('validate returns the original project and accepts the room and count limits', () => {
   const items = Array.from({length: 80}, (_, index) => item('p' + (index + 1), 'pump', 500, 500));
-  const links = Array.from({length: 200}, () => link('p1', 'p80', 'return'));
+  const links = Array.from({length: 200}, (_, i) => link('p'+(1+Math.floor(i/75)), 'p'+(6+i%75), 'return'));
   const input = {...project(items, links), width: 2500, depth: 12000};
   assert.equal(validate(input), input);
   assert.throws(() => validate({...input, items: [...items, item('p81', 'tank', 0, 0)]}), /up to 80/);
@@ -74,4 +74,14 @@ test('lengthMm totals Manhattan length over every link without changing the inpu
   assert.equal(lengthMm(input), 4500);
   assert.equal(lengthMm(project(items)), 0);
   assert.deepEqual(input, before);
+});
+
+test('import follows editor rules and keeps exported IDs compact', () => {
+  const items = [item('p1','tank',500,500),item('p2','pump',1500,500)];
+  const run = link('p1','p2','supply');
+  assert.throws(()=>validate(project(items,[run,run])),/Duplicate route/);
+  assert.throws(()=>validate(project(items,[link('p1','p1','return')])),/different items/);
+  assert.throws(()=>validate(project([item('p1234567','tank',0,0)])),/Item ID/);
+  const input = project(items,[run,link('p1','p2','return')]);
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(input))), input);
 });

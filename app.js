@@ -5,7 +5,8 @@ import {equipment} from './models.js';
 const $ = id => document.getElementById(id);
 const room = $('room');
 const history = [];
-let project = {
+const future=[];
+const sample = {
   width: 5000, depth: 4000,
   items: [
     {id:'p1',kind:'boiler',x:900,y:900},
@@ -18,6 +19,11 @@ let project = {
     {from:'p1',to:'p3',line:'return'}, {from:'p2',to:'p4',line:'return'}
   ]
 };
+const twin = structuredClone(sample);
+twin.items.push({id:'p5',kind:'manifold',x:2000,y:3350},{id:'p6',kind:'pump',x:1750,y:2100});
+twin.links.push({from:'p1',to:'p6',line:'supply'},{from:'p6',to:'p5',line:'supply'},{from:'p5',to:'p1',line:'return'});
+const examples=[sample,twin,{width:4000,depth:3000,items:[],links:[]}];
+let project=structuredClone(sample);
 let selected='p1', iso=true;
 const current=()=>project.items.find(it=>it.id===selected);
 const title=it=>it.id+' · '+it.kind[0].toUpperCase()+it.kind.slice(1);
@@ -39,6 +45,7 @@ function quad(x,y,w,d){
 }
 function draw(){
   const {width:w,depth:d,items,links}=project;
+  $('summary').textContent=items.length+' items · '+links.length+' routes';
   const lines=[];
   const point=projectPoint;
   for(let i=500;i<w;i+=500)lines.push('M'+point(i,0)+'L'+point(i,d));
@@ -47,6 +54,11 @@ function draw(){
   const floor=quad(0,0,w,d);
   let svg=iso?'<polygon points="'+floor+'" transform="translate(0 13)" fill="#12171e"/>':'';
   svg+='<polygon points="'+floor+'" stroke="#74899c" stroke-width="2" fill="#303e4b"/>';
+  if(iso){
+    const wall=(a,b)=>[a,b,[b[0],b[1]-85],[a[0],a[1]-85]].join(' ');
+    svg+='<polygon points="'+wall(point(0,d),point(0,0))+'" fill="#364b5c" stroke="#71899b"/>';
+    svg+='<polygon points="'+wall(point(0,0),point(w,0))+'" fill="#465f71" stroke="#8298a7"/>';
+  }
   svg+='<path d="'+lines.join(' ')+'" stroke="#435361" fill="none"/>';
   svg+='<text x="450" y="630" fill="#abc0d0" text-anchor="middle" font-size="16">'+w+' × '+d+' mm · 500 mm grid</text>';
   for(const link of links){
@@ -83,6 +95,7 @@ function render(){
   $('x').value=it?.x??''; $('y').value=it?.y??'';
   $('width').value=project.width; $('depth').value=project.depth;
   $('undo').disabled=!history.length;
+  $('redo').disabled=!future.length;
   $('routes').replaceChildren();
   project.links.forEach((link,i)=>{
     if(![link.from,link.to].includes(selected))return;
@@ -105,6 +118,7 @@ function change(edit,message,nextId=selected){
   const next=structuredClone(project);
   try{edit(next);validate(next)}
   catch(e){msg(e.message);render();return}
+  future.length=0;
   history.push({project,selected});
   if(history.length>60)history.shift();
   project=next;
@@ -117,12 +131,25 @@ function move(x,y){
 $('iso').onclick=()=>{iso=true;render()};
 $('plan').onclick=()=>{iso=false;render()};
 $('items').onchange=e=>{selected=e.target.value;render()};
-$('undo').onclick=()=>{if(history.length){({project,selected}=history.pop());render();msg('Change undone.')}};
+function restore(source,destination,message){
+  if(!source.length)return;
+  destination.push({project,selected});
+  ({project,selected}=source.pop());
+  render();msg(message);
+}
+$('undo').onclick=()=>restore(history,future,'Change undone.');
+$('redo').onclick=()=>restore(future,history,'Change restored.');
+function resetLayout(){
+  const layout=structuredClone(examples[$('example').selectedIndex]);
+  change(p=>Object.assign(p,layout),'Layout loaded. Undo returns to your previous work.',layout.items[0]?.id??'');
+}
+$('example').onchange=resetLayout;
+$('reset').onclick=resetLayout;
 $('add').onclick=()=>{
   let n=1;
   while(project.items.some(it=>it.id==='p'+n))n++;
   const id='p'+n, kind=$('kind').value.toLowerCase();
-  change(p=>p.items.push({id,kind,x:snap(p.width/2),y:snap(p.depth/2)}),'Click the floor to position '+id+'.',id);
+  change(p=>p.items.push({id,kind,x:snap(p.width/2),y:snap(p.depth/2)}),'Tap the floor to position '+id+'.',id);
 };
 $('remove').onclick=()=>change(p=>{
   p.items=p.items.filter(it=>it.id!==selected);
@@ -135,15 +162,59 @@ for(const line of ['supply','return'])$(line).onclick=()=>change(p=>{
 },'Added '+line+' route.');
 for(const field of ['width','depth'])$(field).onchange=e=>change(p=>p[field]=e.target.valueAsNumber,'Room resized.');
 for(const field of ['x','y'])$(field).onchange=()=>move($('x').valueAsNumber,$('y').valueAsNumber);
-room.onclick=e=>{
+// Preview the move without adding hundreds of entries to Undo.
+let drag=null, cancelled=null;
+function atPointer(e){
+  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(room.getScreenCTM().inverse());
+  return floorPoint(pt.x,pt.y);
+}
+room.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0 || drag)return;
+  cancelled=null;
   const node=e.target.closest('[data-id]');
-  if(node){selected=node.dataset.id;render();msg('Selected '+title(current())+'. Click the floor to move.');return}
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(room.getScreenCTM().inverse());
-  const [x,y]=floorPoint(p.x,p.y);
+  room.focus({preventScroll:true});
+  if(!node)return;
+  selected=node.dataset.id;
+  room.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,origin:atPointer(e),before:project,client:[e.clientX,e.clientY]};
+  project=structuredClone(project);
+  render();msg('Selected '+title(current())+'. Drag or use the arrow keys.');
+};
+room.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.client[0],e.clientY-drag.client[1])<4)return;
+  drag.moved=true;
+  room.classList.add('dragging');
+  const [x,y]=atPointer(e),it=drag.before.items.find(a=>a.id===selected);
+  current().x=Math.max(0,Math.min(project.width,it.x+x-drag.origin[0]));
+  current().y=Math.max(0,Math.min(project.depth,it.y+y-drag.origin[1]));
+  render();
+};
+function finish(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const {x,y}=current(),{before,moved}=drag;
+  project=before;drag=null;
+  room.classList.remove('dragging');
+  if(moved&&e.type==='pointerup')move(x,y);
+  else render();
+}
+room.onpointercancel=room.onlostpointercapture=finish;
+room.onpointerup=e=>{
+  if(e.pointerId===cancelled)return;
+  if(drag){finish(e);return}
+  if(!e.isPrimary||e.button!==0||e.target.closest('[data-id]'))return;
+  const [x,y]=atPointer(e);
   if(x>=0&&y>=0&&x<=project.width&&y<=project.depth)move(x,y);
 };
-document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,select,textarea')||e.ctrlKey||e.altKey||e.metaKey||!current())return;
+room.onkeydown=e=>{
+  if(drag&&e.key==='Escape'){
+    const id=drag.id;cancelled=id;
+    finish({pointerId:id});
+    room.releasePointerCapture(id);
+  }
+};
+room.addEventListener('keydown',e=>{
+  if(drag||e.target.matches('input,select,textarea')||e.ctrlKey||e.altKey||e.metaKey||!current())return;
   const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
   const dy=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
   if(!dx&&!dy)return;
@@ -159,7 +230,7 @@ $('file').onchange=async e=>{
     if(file.size>250000)throw Error('Use a JSON project under 250 KB.');
     const data=validate(JSON.parse(await file.text()));
     change(p=>Object.assign(p,data),'Imported project.',data.items[0]?.id??'');
-  }catch{msg('Import failed. Check the project format and 250 KB limit.')}
+  }catch(err){msg(err instanceof SyntaxError?'Invalid JSON file.':err.message)}
 };
 $('save').onclick=()=>{
   const a=document.createElement('a');

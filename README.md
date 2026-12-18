@@ -1,6 +1,6 @@
 <div align="center">
 
-# TeploMaster Open
+# Loopwright
 
 **Plan a boiler room. Trace the pipes. See what changes when equipment moves.**
 
@@ -12,7 +12,7 @@
 
 ## What problem does it solve?
 
-A tank fits against the wall, but will it block the boiler? How much longer would the pipe run be if you moved the pump? TeploMaster Open gives installers, homeowners and students a small drawing board for comparing ideas before discussing them on site.
+Will a storage tank overlap the boiler footprint? How much longer would the pipe run be if you moved the pump? Loopwright gives installers, homeowners and students a small drawing board for comparing ideas before discussing them on site.
 
 **Try it in a minute.** [Open the sample room](https://dxnea.github.io/TeploMaster-Open/), move the tank and watch the route length change. Switch to Plan to check the space it occupies. Export a JSON file to keep your version. No sign-in or installation is required.
 
@@ -21,6 +21,12 @@ A tank fits against the wall, but will it block the boiler? How much longer woul
 | One adjustable room with four equipment types | A sample house with eight underfloor heating loops |
 | Plan and isometric views with symbolic equipment | A 3D boiler room and a close-up of the manifold |
 | Footprint checks, approximate route lengths and JSON files | A visual walkthrough of the separate desktop application |
+
+## Explore the room
+
+![Loopwright browser editor with a selected boiler, four routes and live measurements](preview.png)
+
+Start with **Standard room**, explore **Two manifolds** or build an **Empty room** from scratch. Drag equipment in either view. Check the estimated pipe length below the drawing and review conflicts as you move. **Undo** and **Redo** also work across layout changes.
 
 ## Inside the desktop example
 
@@ -33,28 +39,24 @@ A tank fits against the wall, but will it block the boiler? How much longer woul
 | [![Boiler, expansion vessel and pump](room.jpg)](room.jpg) | [![Eight pairs of manifold outlets](manifold.jpg)](manifold.jpg) |
 | The wall view puts the boiler, pump and expansion vessel in context. | Each circuit uses two connections. The red and blue runs show the two sides of the loop. |
 
-The desktop preview uses a fictional house and a Russian interface. The boiler piping is illustrative. The desktop source, project files and model library are private.
-
-## Build your own sketch
-
-![Open browser sketcher with equipment and route controls](preview.png)
+The desktop preview uses a fictional house and English labels prepared for this tour. The boiler piping is illustrative. The desktop source, project files and model library are private.
 
 ## Run locally
 
 Use Node.js 20 or newer. No package installation is required.
 
 ```sh
-git clone https://github.com/dxnea/TeploMaster-Open.git
-cd TeploMaster-Open
+git clone https://github.com/dxnea/TeploMaster-Open.git loopwright
+cd loopwright
 npm start
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173). Stop the server with Ctrl+C. The browser loads four local files alongside the HTML page. The server binds to loopback and does not receive your project data.
+Open [localhost:4173](http://127.0.0.1:4173). Stop the server with Ctrl+C. The editor loads four local files alongside the HTML page. The server binds to loopback and does not receive your project data.
 
 ## Try a layout change
 
 1. Select the tank **p2**. Change its X and Y coordinates to **900** and **900** mm. The footprint check flags the overlap with boiler **p1**.
-2. Click **Undo**. Move the tank by clicking the floor or using the arrow keys in 50 mm steps. Hold Shift for 1 mm steps.
+2. Click **Undo** twice to restore both coordinates. Drag the tank, or focus the drawing and use the arrow keys in 50 mm steps. Hold Shift for 1 mm steps.
 3. Switch to **Plan** to inspect the footprint. In **Pipe routes**, choose a destination and add a supply or return. Remove a route with its × button.
 4. Click **Export JSON** before closing the page. Import that file to continue later. Reloading starts a fresh sample.
 
@@ -68,7 +70,7 @@ The checker detects overlapping footprints and items extending beyond the room. 
 
 ## Data format
 
-Import or export a UTF-8 JSON file up to 250 KB. Dimensions and coordinates are integer millimetres. Each room dimension must be between 2,500 and 12,000 mm. The current limits are 80 items and 200 links. Use unique IDs such as `p1` and `p2`. Supported kinds are `boiler`, `tank`, `pump` and `manifold`.
+Import or export a UTF-8 JSON file up to 250 KB. Dimensions and coordinates are integer millimetres. Each room dimension must be between 2,500 and 12,000 mm. The current limits are 80 items and 200 links. Use unique IDs such as `p1` and `p2`. Each ID starts with a lowercase `p` followed by one to six digits without a leading zero. Connect distinct items and use each combination of source, destination and line type only once. Supported kinds are `boiler`, `tank`, `pump` and `manifold`.
 
 ```json
 {
