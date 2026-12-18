@@ -1,8 +1,43 @@
+<div align="center">
+
 # TeploMaster Open
 
-Sketch a boiler room, move equipment and compare pipe routes in a browser. Switch between a measured floor plan and an isometric view without rebuilding the layout. The app runs on localhost with no account, cloud storage or runtime dependencies.
+**Plan a boiler room. Trace the pipes. See what changes when equipment moves.**
 
-![An isometric boiler room with four pieces of equipment, supply and return lines, and a footprint inspector](preview.png)
+[![Take a 16-second tour of the desktop heating layout](house.jpg)](https://dxnea.github.io/TeploMaster-Open/tour.html)
+
+[**▶ Watch the 16-second tour**](https://dxnea.github.io/TeploMaster-Open/tour.html)　 ·　 [**Open the browser sketcher →**](https://dxnea.github.io/TeploMaster-Open/)
+
+</div>
+
+## What problem does it solve?
+
+A tank fits against the wall, but will it block the boiler? How much longer would the pipe run be if you moved the pump? TeploMaster Open gives installers, homeowners and students a small drawing board for comparing ideas before discussing them on site.
+
+**Try it in a minute.** [Open the sample room](https://dxnea.github.io/TeploMaster-Open/), move the tank and watch the route length change. Switch to Plan to check the space it occupies. Export a JSON file to keep your version. No sign-in or installation is required.
+
+| In this open-source repository | In the desktop video |
+| --- | --- |
+| One adjustable room with four equipment types | A sample house with eight underfloor heating loops |
+| Plan and isometric views with symbolic equipment | A 3D boiler room and a close-up of the manifold |
+| Footprint checks, approximate route lengths and JSON files | A visual walkthrough of the separate desktop application |
+
+## Inside the desktop example
+
+[![Split view of eight circuits and their routes through the sample house](routes.jpg)](routes.jpg)
+
+**01 · Follow a loop.** Start at the manifold, follow the supply pipe through the doorway and trace the spiral back to the return. The two views show the same layout.
+
+| 02 · Boiler room | 03 · Manifold |
+| --- | --- |
+| [![Boiler, expansion vessel and pump](room.jpg)](room.jpg) | [![Eight pairs of manifold outlets](manifold.jpg)](manifold.jpg) |
+| The wall view puts the boiler, pump and expansion vessel in context. | Each circuit uses two connections. The red and blue runs show the two sides of the loop. |
+
+The desktop preview uses a fictional house and a Russian interface. The boiler piping is illustrative. The desktop source, project files and model library are private.
+
+## Build your own sketch
+
+![Open browser sketcher with equipment and route controls](preview.png)
 
 ## Run locally
 
@@ -51,8 +86,8 @@ Import or export a UTF-8 JSON file up to 250 KB. Dimensions and coordinates are 
 
 Run `npm test` to exercise geometry, validation and routing with the Node.js test runner. The geometry API lives in [engine.js](engine.js). All four illustrations are original SVG fragments in [models.js](models.js). The interface and coordinate transforms live in [app.js](app.js).
 
-This is an early independent edition. It contains no manufacturer CAD assets or customer projects. Planned work includes explicit pipe waypoints, optional service envelopes and a print layout. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+This is an early independent edition. It contains no manufacturer CAD assets or customer projects. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 TeploMaster Open contributors.
+The browser sketcher is [MIT licensed](LICENSE). The desktop tour and desktop screenshots are provided for viewing only and are excluded from the software license.
