@@ -8,7 +8,7 @@
 <body>
 <header>
 <strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ff854b"/><path d="M9 10V23Q9 30 15 26L26 19Q30 16 26 12L24 10Q19 7 19 14V19" stroke="#1b2532" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Loopwright</strong>
-<a href="https://dxnea.github.io/TeploMaster-Open/">▷ Desktop tour</a>
+<a href="https://dxnea.github.io/Loopwright/">▷ Desktop tour</a>
 <nav aria-label="Project"><button id="undo" disabled>↶ Undo</button><button id="redo" disabled>↷ Redo</button><button id="load">Import</button><input id="file" type="file" accept=".json,application/json" hidden><button id="save" class="accent">Export JSON</button></nav>
 </header>
 <main>

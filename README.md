@@ -4,9 +4,9 @@
 
 **Heating layout software for installers and designers · In development**
 
-[![Eight floor heating circuits in a sample home](house.jpg)](https://dxnea.github.io/TeploMaster-Open/)
+[![Eight floor heating circuits in a sample home](house.jpg)](https://dxnea.github.io/Loopwright/)
 
-[**▶ Watch the 16-second desktop preview**](https://dxnea.github.io/TeploMaster-Open/)
+[**▶ Watch the 16-second desktop preview**](https://dxnea.github.io/Loopwright/)
 
 </div>
 
