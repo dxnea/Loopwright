@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopwright · Boiler room studio</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+<strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ff854b"/><path d="M9 10V23Q9 30 15 26L26 19Q30 16 26 12L24 10Q19 7 19 14V19" stroke="#1b2532" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Loopwright</strong>
+<a href="https://dxnea.github.io/TeploMaster-Open/">▷ Desktop tour</a>
+<nav aria-label="Project"><button id="undo" disabled>↶ Undo</button><button id="redo" disabled>↷ Redo</button><button id="load">Import</button><input id="file" type="file" accept=".json,application/json" hidden><button id="save" class="accent">Export JSON</button></nav>
+</header>
+<main>
+<section>
+<div class="bar">
+<div><h1>Boiler room</h1><span id="summary"></span></div>
+<div class="tabs"><button id="iso" aria-pressed="true">Isometric</button><button id="plan" aria-pressed="false">Plan</button></div>
+</div>
+<svg id="room" tabindex="0" role="group" viewBox="0 0 900 640" aria-label="Room layout. Drag equipment or use arrow keys to move the selected item." aria-describedby="status"></svg>
+<div class="legend"><span>Supply</span><span>Return</span><output id="length"></output></div>
+<div id="issues" aria-live="polite"></div>
+<p id="status" role="status">Drag an item or select it and tap the floor. Arrow keys move it by 50 mm.</p>
+</section>
+<aside>
+<div class="box">
+<h2>Starting layout</h2>
+<div class="pair"><select id="example" aria-label="Example layout"><option>Standard room</option><option>Two manifolds</option><option>Empty room</option></select><button id="reset">Reset</button></div>
+<details><summary>Room dimensions</summary><div class="pair"><label>Width (mm)<input id="width" type="number"></label><label>Depth (mm)<input id="depth" type="number"></label></div></details>
+</div>
+<div class="box">
+<h2>Equipment</h2>
+<div class="pair"><select id="kind" aria-label="Equipment type"><option>Boiler</option><option>Tank</option><option>Manifold</option><option>Pump</option></select><button id="add">+ Add</button></div>
+<label>Selected item<select id="items"></select></label>
+<div class="pair"><label>X (mm)<input id="x" type="number" step="1"></label><label>Y (mm)<input id="y" type="number" step="1"></label></div>
+<button id="remove">Remove item</button>
+</div>
+<div class="box">
+<h2>Pipe routes</h2>
+<label>Connect to<select id="to"></select></label>
+<div class="pair"><button id="supply">+ Supply</button><button id="return">+ Return</button></div>
+<div id="routes"></div>
+</div>
+<p>Sketch only. No hydraulic or safety checks. Export a file before leaving to keep your work.</p>
+</aside>
+</main></body></html>
